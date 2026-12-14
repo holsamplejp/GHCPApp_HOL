@@ -1,0 +1,24 @@
+# Local credentials and environment files
+.env
+.env.*
+!.env.example
+.azure/
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Exercise results may contain environment details
+handson/outputs/*
+!handson/outputs/.gitkeep
+
+# Optional application dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.log
+
+# Operating system files
+Thumbs.db
+.DS_Store
