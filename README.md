@@ -26,8 +26,6 @@ GH_HOL\
 
 `AGENTS.md`はAI向けの操作ルールです。権限を強制する仕組みではないため、AzureのReader権限と実行前承認も併用します。`handson\outputs\`は演習中の成果物の保存先で、完成品は含みません。調査結果はGitの追跡対象から除外しています。
 
-**プロンプトの参照元：** [ihcomega56/azure-handson-2609 の infra-investigate.prompt.md（handsonブランチ）](https://github.com/ihcomega56/azure-handson-2609/blob/5f9d2b7987fc7c51e5674c8d56ac7431545ac4a0/.github/prompts/infra-investigate.prompt.md)。参照時点でライセンス表記を確認できなかったため、配布するプロンプトは原文の転載ではなく、本研修用の独自記述です。Bicep等のインフラ定義は必須ではありません。
-
 ## 1. 今日の流れ
 
 | 時間 | 演習 |
