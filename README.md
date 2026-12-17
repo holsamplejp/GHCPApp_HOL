@@ -1,6 +1,6 @@
 # GitHub Copilot appでAzureを調べてみよう！｜60分ハンズオン
 
-GitHub Copilot appに**普段の言葉で話しかけて**、Azure環境の調査、構成図づくり、運用・セキュリティの確認を体験します。
+GitHub Copilot appで**Copilot Fusionを有効にして、普段の言葉で話しかけながら**、Azure環境の調査、構成図づくり、運用・セキュリティの確認を体験します。Fusionは依頼に応じてモデルを選び、必要に応じて複数モデルを組み合わせて処理します。参加者が個別のモデルを指定する必要はありません。
 
 ## 配布ファイル
 
@@ -36,14 +36,14 @@ GH_HOL\
 | 00:55–01:00 | ④ 振り返り |
 | オプション | ToDoアプリ作成・GitHubへのPush |
 
-**事前準備：** GitHub Copilot app・Git・Azure CLIのインストール、GitHubサインイン、研修用Azureへのサインインを済ませてください。詳細は下記の「0. 事前準備」にあります。
+**事前準備：** GitHub Copilot app・Git・Azure CLIのインストール、GitHubサインイン、Copilot Fusionの利用可否の確認、研修用Azureへのサインインを済ませてください。詳細は下記の「0. 事前準備」にあります。
 
 **約束：** 調べるのは研修用Azure環境だけ。コマンドは実行前に確認し、読み取り専用のものだけを承認します。リソースの変更・削除はしません。
 
 ## 2. 全体のイメージ
 
 ```text
-GitHub Copilot app（日本語で質問）
+GitHub Copilot app（Copilot Fusionを有効化して日本語で質問）
      ↓ コマンドの内容を確認・承認
 Azure CLI（参加者のPC）
      ↓ 研修用Azure環境を調査
@@ -74,6 +74,7 @@ Azure CLI（参加者のPC）
 |---|---|---|---|
 | GitHubアカウント・Copilot利用権限 | 必須 | Copilot appにサインインし、日本語で調査や図の作成を依頼するため | [GitHub](https://github.com/)でサインイン。研修で使うアカウントのCopilot利用権限を確認 |
 | **GitHub Copilot app** | 必須 | ローカルセッションを開き、Azure CLIのコマンドを確認・承認し、結果を図やメモにまとめるため | [GitHub公式ダウンロード](https://github.com/features/ai/github-app) |
+| **Copilot Fusionを利用できる環境** | 必須 | 依頼に応じたモデル選択をFusionに任せて演習するため | アプリのモデル選択画面でFusionを有効にできることを確認。利用できるモデルはプランや組織の設定によって異なるため、事前に講師と確認 |
 | **Git** | 必須 | Copilot appの公式前提条件。GitHubへPushしない本編でも必要 | [Git公式ダウンロード](https://git-scm.com/downloads) |
 | **Azure CLI** | 必須 | 参加者のPCから`az`コマンドでAzureにログインし、リソースや構成を照会するため | [Microsoft公式インストーラー（64ビット）](https://aka.ms/installazurecliwindowsx64)／[OS別の公式手順](https://learn.microsoft.com/ja-jp/cli/azure/install-azure-cli) |
 | 研修用Azureアカウント（MFA対応） | 必須 | `az login`で研修用テナントに本人としてサインインするため | 講師からアカウントの案内を受け取り、MFAが使えることを確認 |
@@ -146,6 +147,27 @@ az resource list --subscription "<subscription-id>" --resource-group "<resource-
 4. クラウドセッションは使用しません。CloudはPC上の`az`の実行環境や認証情報を共有しないためです。
 5. **ローカルサンドボックスが有効な場合は、Azure CLIに必要な認証情報やAzure向けHTTPS通信が制限される場合があります。** 許可設定とセキュリティポリシーに従い、講師が検証してください。無条件にサンドボックスを無効化しないでください。
 
+### Copilot Fusionを有効にする
+
+1. チャット入力欄の下にある、現在のモデル名をクリックします。
+2. **Copilot Fusion**のスイッチを**オン**にします。
+3. 本ハンズオンでは、基本の設定として**Fusion Standard**を選びます。より深い検討が必要な場合は、講師の案内に従って**Fusion High**または**Fusion Max**を選んでください。
+4. ダイアログの外をクリックして閉じ、入力欄の下でFusionの選択状態を確認します。
+
+| レベル | 用途の目安 |
+|---|---|
+| Fusion Standard | 本編の基本設定。日常的な作業向け |
+| Fusion High | 複雑な構成の検討など、より深い推論が必要な作業向け |
+| Fusion Max | 特に難しいタスクや複雑な推論向け |
+
+モデル設定は現在のセッションに適用され、今後の新しいセッションの既定値にもなります。ただし、すでに開いている別のセッションには反映されないため、演習するセッションごとに確認してください。UI表記はアプリのバージョンによって異なる場合があります。
+
+**Fusionのモデル選択と、実行環境・権限の設定は別です。** Fusionを使う場合も**This computer（ローカル）／Interactive／Ask every time**を維持してください。Fusionを選んでもAzure権限が付与されるわけではなく、コマンドは内容を確認してから承認します。
+
+Fusionが表示されない、または選択できない場合は、講師とアプリのバージョン、アカウントの利用プラン、組織の設定を確認してください。利用できない状態を、Fusionで実施できたものとして扱わないでください。
+
+参考：[GitHub公式：Copilot appのモデル選択とFusionの設定](https://docs.github.com/en/enterprise-cloud@latest/copilot/how-tos/github-copilot-app/choose-a-model)
+
 ## 0-6. アプリ「内」からCLIをテスト（重要）
 
 以下をGitHub Copilot appのローカルセッションに入力します。
@@ -170,6 +192,7 @@ PowerShellで`az version`が成功するだけでは不十分です。**Copilot 
 - [ ] Azure CLIがインストールされている（`az version`）
 - [ ] PowerShellで`az login`、対象RGのリソース一覧が取得できた
 - [ ] ローカルセッション／Interactive／Ask every timeで開始した
+- [ ] 演習するセッションでCopilot Fusionをオンにし、Fusion Standardを選択した
 - [ ] **Copilot app内から実際に`az version`と`az account show`を実行できた**
 - [ ] 研修フォルダーが読み取れる
 - [ ] `/infra-investigate`の候補表示、または通常チャットでの代替手順を確認できた
@@ -179,6 +202,7 @@ PowerShellで`az version`が成功するだけでは不十分です。**Copilot 
 | 状況 | 確認すること |
 |---|---|
 | Copilotが`az`を見つけられない | アプリ再起動、PATH、`az version`のPowerShell実行結果 |
+| Copilot Fusionが表示されない・選択できない | 講師とアプリのバージョン、利用プラン、組織の設定を確認。別セッションを使う場合は、そのセッションのモデル選択も確認 |
 | Azureログインが失敗 | `az login`を参加者が再実行。権限とテナントの確認 |
 | Copilot内だけ認証に失敗 | **ローカル実行環境・サンドボックス権限制限**。講師・管理者と調整 |
 | Resource Groupが見えない | サブスクリプションID、RG名、Reader付与範囲 |
@@ -191,7 +215,7 @@ PowerShellで`az version`が成功するだけでは不十分です。**Copilot 
 
 ## 1. 研修フォルダーを開く（3分）
 
-GitHub Copilot appでZIPを展開したフォルダーを開き、**This computer（ローカル）／Interactive／毎回承認**でセッションを開始します。
+GitHub Copilot appでZIPを展開したフォルダーを開き、**This computer（ローカル）／Interactive／毎回承認**でセッションを開始します。入力欄の下のモデル選択から**Copilot Fusionをオンにし、Fusion Standard**を選んでください。
 
 ## 2. まずは話しかけてみる（4分）
 
