@@ -19,9 +19,9 @@ GitHub Copilot appでCopilot Fusionを使い、日本語で依頼しながら研
 3. **「Add GitHub repository」** を選択します。
 4. **holsamplejp/GHCPApp_HOL** を検索・選択します（[リポジトリはこちら](https://github.com/holsamplejp/GHCPApp_HOL)）。
 5. リポジトリを参加者のPCに**Clone**します。登録済みの場合は、もう一度Cloneする必要はありません。
-6. **「Start session in」** から **GHCPApp_HOL** を選択します。
-7. [ローカルセッションの設定](#0-5-ローカルセッションの設定)に従い、**This computer（ローカル）／Interactive／Ask every time（毎回承認）** を選び、Copilot Fusionをオンにして **Fusion Standard** を選びます。
-8. 入力欄に `/` を入力し、`infra-investigate` が表示されることを確認します。表示されない場合は [調査スキルの確認](#0-7-調査スキルの確認)を参照してください。
+6. Cloneが完了すると **GHCPApp_HOL** のセッションが起動するので、そのセッションでハンズオンを始めます。
+7. [ローカルセッションの設定](#0-5-ローカルセッションの設定)に従い、**This computer（ローカル）／Interactive** を確認し、Copilot Fusionをオンにして **Fusion Standard** を選びます。
+8. 入力欄に `/` を入力し、`infra-investigate` が表示されることを確認します。
 
 UI表記はアプリのバージョンによって異なる場合があります。リポジトリの信頼確認が表示された場合は、参加者自身が内容を確認して判断してください。
 
@@ -114,7 +114,8 @@ az resource list --subscription "<subscription-id>" --resource-group "<resource-
 
 ## 0-5. ローカルセッションの設定
 
-- **Environment: This computer（ローカル）** を選び、モードは **Interactive**、ツール権限は **Ask every time** を選びます。UI表記はバージョンによって異なる場合があります。
+- **Environment: This computer（ローカル）** を選び、モードは **Interactive**、ツール権限は **Assisted** を選択します。UI表記はバージョンによって異なる場合があります。
+- Assistedでも、Azure CLIコマンドは実行前に目的・対象・コマンド全文をチャットで確認し、参加者が明示的に承認してから実行します。
 - クラウドセッションは使用しません。CloudはPC上の`az`の実行環境や認証情報を共有しないためです。
 - **ローカルサンドボックスが有効な場合は、Azure CLIに必要な認証情報やAzure向けHTTPS通信が制限される場合があります。** 許可設定とセキュリティポリシーに従い、講師が検証してください。無条件にサンドボックスを無効化しないでください。
 
@@ -133,7 +134,7 @@ az resource list --subscription "<subscription-id>" --resource-group "<resource-
 
 モデル設定は現在のセッションに適用され、今後の新しいセッションの既定値にもなります。ただし、すでに開いている別のセッションには反映されないため、演習するセッションごとに確認してください。UI表記はアプリのバージョンによって異なる場合があります。
 
-**Fusionのモデル選択と、実行環境・権限の設定は別です。** Fusionを使う場合も**This computer（ローカル）／Interactive／Ask every time**を維持してください。Fusionを選んでもAzure権限が付与されるわけではなく、コマンドは内容を確認してから承認します。
+**Fusionのモデル選択と、実行環境・権限の設定は別です。** Fusionを使う場合も **This computer（ローカル）／Interactive／Assisted** を維持してください。Fusionを選んでもAzure権限が付与されるわけではなく、コマンドは内容を確認してから承認します。
 
 Fusionが表示されない、または選択できない場合は、講師とアプリのバージョン、アカウントの利用プラン、組織の設定を確認してください。利用できない状態を、Fusionで実施できたものとして扱わないでください。
 
@@ -154,7 +155,7 @@ PowerShellで`az version`が成功するだけでは不十分です。**Copilot 
 
 Cloneしたリポジトリには、インフラ調査用のスキル（`.github/skills/infra-investigate/SKILL.md`）が含まれています。`GHCPApp_HOL`を対象にしたセッションで自動的に読み込まれるため、手動での配置や追加インストールは不要です。
 
-入力欄に`/`を入れて`infra-investigate`が表示されることを確認してください。表示されない場合は、**「Start session in」の対象がGHCPApp_HOLになっているか**、Clone先に上記のファイルがあるかを確認し、同じリポジトリで新しいセッションを開始して試します。候補の表示や呼び出し方法はアプリのバージョンによって異なります。
+入力欄に`/`を入れて`infra-investigate`が表示されることを確認してください。表示されない場合は、**開いているセッションがGHCPApp_HOLを対象にしているか**、Clone先に上記のファイルがあるかを確認し、同じリポジトリで新しいセッションを開始して試します。候補の表示や呼び出し方法はアプリのバージョンによって異なります。
 
 候補を使えない場合は、`.github/prompts/infra-investigate.prompt.md` を添付・参照し、普通の文章で調査を依頼できます。
 
@@ -164,10 +165,10 @@ Cloneしたリポジトリには、インフラ調査用のスキル（`.github/
 - [ ] Gitがインストールされている（`git --version`）
 - [ ] Azure CLIがインストールされている（`az version`）
 - [ ] PowerShellで`az login`、対象RGのリソース一覧が取得できた
-- [ ] ローカルセッション／Interactive／Ask every timeで開始した
+- [ ] ローカルセッション／Interactive／Assistedで開始した
 - [ ] 演習するセッションでCopilot Fusionをオンにし、Fusion Standardを選択した
 - [ ] **Copilot app内から実行できた**：`az version`、`az account show`
-- [ ] 「＋ New」から`holsamplejp/GHCPApp_HOL`をCloneし、「Start session in」で`GHCPApp_HOL`を選択した
+- [ ] 「＋ New」から`holsamplejp/GHCPApp_HOL`をCloneし、起動したセッションで開始した
 - [ ] `/infra-investigate`の候補表示、または通常チャットでの代替手順を確認できた
 
 ## うまくいかない場合
@@ -188,14 +189,10 @@ Cloneしたリポジトリには、インフラ調査用のスキル（`.github/
 
 ## 1. まずは話しかけてみる（7分）
 
-[ハンズオンの開始方法](#ハンズオンの開始方法)で開いたセッションを使います。まず、以下の依頼を1つずつ送信してください。
+[ハンズオンの開始方法](#ハンズオンの開始方法)で開いたセッションを使います。まず、以下の依頼を送信してください。
 
 ```text
 READMEを基に、演習の目的と内容を3行でまとめてください。
-```
-
-```text
-初参加者向けのチェックリストにしてください。
 ```
 
 READMEを読み取った内容になっているか、確認しましょう。
@@ -230,7 +227,7 @@ Copilotが提案する`az version`や`az account show`を見て、**読み取り
 ## ②-2 何があるか見てみよう（10分）
 
 ```text
-対象のリソース一覧と、VM・ネットワークの関連付けをまとめてください。
+スキルを使わず、対象のリソース一覧と、VM・ネットワークの関連付けをまとめてください。
 
 サブスクリプションID: <subscription-id>
 リソースグループ: <resource-group>
@@ -263,13 +260,14 @@ Azureの構成を調べ、確認済みと未確認の情報を分けてくださ
 
 ```text
 VM、VNet、Subnet、NSG、Bastion、NAT Gateway、Public IPの確認済みの関係をMermaid図にしてください。
-保存先: handson/outputs/azure-architecture.md
+ファイル名: azure-architecture.md
 ```
 
 図ができたら、以下のように会話を続けてみましょう。
 
 ```text
 図を主要なリソースと関係に絞り、初心者向けの説明を添えてください。
+更新した handson\outputs\azure-architecture.md をMarkdownプレビューで表示してください。
 ```
 
 保存先：`handson/outputs/azure-architecture.md`
@@ -363,6 +361,18 @@ NSGの許可・拒否ルールを一覧にし、要確認のルールには理�
 NSG名: <nsg-name>
 読み取り専用のコマンドを提示し、承認後に実行してください。
 ```
+
+**C：リソースグループの料金を見てみる**
+
+```text
+対象のリソースグループについて、今月分の実績コストの合計を、集計期間と通貨が分かる形で表示してください。
+サブスクリプションID: <subscription-id>
+リソースグループ: <resource-group>
+指定したリソースグループに限定した読み取り専用の照会コマンドを提示し、承認後に実行してください。
+権限不足などで取得できない場合は未確認とし、0円や推定額で置き換えないでください。
+```
+
+料金の参照可否は契約や権限によって異なります。参照できない場合は設定や権限を変更せず、AかBを選んでください。
 
 **ひとこと：** コマンドはCopilotが考えます。**実行前の確認・承認**と、結果が実際のAzureから取得できたかどうかをチェックしてください。
 
