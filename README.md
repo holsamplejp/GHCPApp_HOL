@@ -1,32 +1,33 @@
 # GitHub Copilot appでAzureを調べてみよう！｜60分ハンズオン
 
-GitHub Copilot appで**Copilot Fusionを有効にして、普段の言葉で話しかけながら**、Azure環境の調査、構成図づくり、運用・セキュリティの確認を体験します。Fusionは依頼に応じてモデルを選び、必要に応じて複数モデルを組み合わせて処理します。参加者が個別のモデルを指定する必要はありません。
+GitHub Copilot appでCopilot Fusionを使い、日本語で依頼しながら研修用Azure環境を調査します。
 
-## 配布ファイル
+## 全体像
 
-この`README.md`がハンズオン本編の手順書です。フォルダー全体を展開して使用してください。
+**60分でやること**：研修リポジトリを開く → Azureのリソースとつながりを調べる → Mermaid構成図と運用・セキュリティ確認メモを作る。
 
-```text
-GH_HOL\
-├─ README.md
-├─ AGENTS.md
-├─ .gitignore
-├─ .github\
-│  ├─ prompts\
-│  │  └─ infra-investigate.prompt.md
-│  └─ skills\
-│     └─ infra-investigate\
-│        └─ SKILL.md
-└─ handson\
-   ├─ scripts\
-   │  └─ setup-windows.ps1
-   └─ outputs\
-      └─ .gitkeep
-```
+**約束**：対象は講師が指定した研修用Azure環境だけです。コマンドは内容と対象を確認してから承認し、Azureリソースの変更は行いません。
 
-`AGENTS.md`はAI向けの操作ルールです。権限を強制する仕組みではないため、AzureのReader権限と実行前承認も併用します。`handson\outputs\`は演習中の成果物の保存先で、完成品は含みません。調査結果はGitの追跡対象から除外しています。
+**始める前に**：[事前準備](#0-事前準備)でGitHub Copilot app・Git・Azure CLIを準備し、GitHubと研修用Azureにサインインしてください。
 
-## 1. 今日の流れ
+## ハンズオンの開始方法
+
+研修資料のZIPダウンロード・展開は不要です。リポジトリはCopilot appから直接Cloneします。
+
+1. **GitHub Copilot app**を起動します。
+2. 左側の **「＋ New」** をクリックします。
+3. **「Add GitHub repository」** を選択します。
+4. **holsamplejp/GHCPApp_HOL** を検索・選択します（[リポジトリはこちら](https://github.com/holsamplejp/GHCPApp_HOL)）。
+5. リポジトリを参加者のPCに**Clone**します。登録済みの場合は、もう一度Cloneする必要はありません。
+6. **「Start session in」** から **GHCPApp_HOL** を選択します。
+7. [ローカルセッションの設定](#0-5-ローカルセッションの設定)に従い、**This computer（ローカル）／Interactive／Ask every time（毎回承認）** を選び、Copilot Fusionをオンにして **Fusion Standard** を選びます。
+8. 入力欄に `/` を入力し、`infra-investigate` が表示されることを確認します。表示されない場合は [調査スキルの確認](#0-7-調査スキルの確認)を参照してください。
+
+UI表記はアプリのバージョンによって異なる場合があります。リポジトリの信頼確認が表示された場合は、参加者自身が内容を確認して判断してください。
+
+調査スキルはリポジトリに同梱されており、このリポジトリを対象にしたセッションで自動的に読み込まれます。別途インストールは不要です。
+
+## 今日の流れ
 
 | 時間 | 演習 |
 |---|---|
@@ -35,34 +36,6 @@ GH_HOL\
 | 00:50–00:55 | ③ 追加で聞いてみよう |
 | 00:55–01:00 | ④ 振り返り |
 | オプション | ToDoアプリ作成・GitHubへのPush |
-
-**事前準備：** GitHub Copilot app・Git・Azure CLIのインストール、GitHubサインイン、Copilot Fusionの利用可否の確認、研修用Azureへのサインインを済ませてください。詳細は下記の「0. 事前準備」にあります。
-
-**約束：** 調べるのは研修用Azure環境だけ。コマンドは実行前に確認し、読み取り専用のものだけを承認します。リソースの変更・削除はしません。
-
-## 2. 全体のイメージ
-
-```text
-GitHub Copilot app（Copilot Fusionを有効化して日本語で質問）
-     ↓ コマンドの内容を確認・承認
-Azure CLI（参加者のPC）
-     ↓ 研修用Azure環境を調査
-リソース一覧 → Mermaid構成図 → 運用・セキュリティの確認メモ
-```
-
-## 3. `/` から始まるショートカット
-
-このハンズオンには、インフラ調査用の**`/infra-investigate`**があります。入力欄で`/`を入力して`infra-investigate`を選んでください。
-
-```text
-/infra-investigate
-対象のAzure環境を調査し、構成図にまとめてください。
-サブスクリプションID: <subscription-id>
-リソースグループ: <resource-group>
-読み取り専用のコマンドを提示し、承認後に実行してください。
-```
-
-`/infra-investigate`には、リソース一覧・関連付け・図・確認ポイントを調べる流れが入っています。表示されなければ、研修フォルダーを開いた新しいセッションで確認してください。難しい場合は`.github/prompts/infra-investigate.prompt.md`を参照して普通の文章で依頼できます。
 
 ---
 
@@ -139,13 +112,11 @@ az resource list --subscription "<subscription-id>" --resource-group "<resource-
 
 `az account set`は**参加者のローカルCLI既定サブスクリプション変更**であり、Azureリソースの変更ではありません。認証情報は資料やチャットに貼り付けません。上記の最後の一覧取得が成功すれば、Azureへの参照権限はおおむね確認できます（リソースが0件の場合は講師と対象を再確認）。
 
-## 0-5. Copilot appでローカルセッションを開始
+## 0-5. ローカルセッションの設定
 
-1. 研修資料のZIPを展開（`.github`と`handson`の両方が含まれるフォルダーを使用）。
-2. GitHub Copilot appで **Open local folder** などから**リポジトリルート**を開きます。
-3. **Environment: This computer（ローカル）**を選び、モードは **Interactive**、ツール権限は **Ask every time** を選びます。UI表記はバージョンによって異なる場合があります。
-4. クラウドセッションは使用しません。CloudはPC上の`az`の実行環境や認証情報を共有しないためです。
-5. **ローカルサンドボックスが有効な場合は、Azure CLIに必要な認証情報やAzure向けHTTPS通信が制限される場合があります。** 許可設定とセキュリティポリシーに従い、講師が検証してください。無条件にサンドボックスを無効化しないでください。
+- **Environment: This computer（ローカル）** を選び、モードは **Interactive**、ツール権限は **Ask every time** を選びます。UI表記はバージョンによって異なる場合があります。
+- クラウドセッションは使用しません。CloudはPC上の`az`の実行環境や認証情報を共有しないためです。
+- **ローカルサンドボックスが有効な場合は、Azure CLIに必要な認証情報やAzure向けHTTPS通信が制限される場合があります。** 許可設定とセキュリティポリシーに従い、講師が検証してください。無条件にサンドボックスを無効化しないでください。
 
 ### Copilot Fusionを有効にする
 
@@ -177,11 +148,13 @@ Azure CLIのバージョンと、現在のテナント・サブスクリプシ�
 読み取り専用のコマンドを提示し、承認後に実行してください。設定は変更しないでください。
 ```
 
-PowerShellで`az version`が成功するだけでは不十分です。**Copilot appのローカルエージェントからも`az`が見つかり、想定のアカウントで参照できること**が完了条件です。異なるサブスクリプションなら参加者がPowerShellで修正し、アプリから再確認してください。
+PowerShellで`az version`が成功するだけでは不十分です。**Copilot appのローカルエージェントからもAzure CLIが使え、想定のアカウントで参照できること**が完了条件です。異なるサブスクリプションなら参加者がPowerShellで修正し、アプリから再確認してください。
 
-## 0-7. `/infra-investigate`が使えるか確認
+## 0-7. 調査スキルの確認
 
-研修フォルダーのルートには、インフラ調査用のスキル（`.github/skills/infra-investigate/SKILL.md`）があります。入力欄に`/`を入れて`infra-investigate`が表示されることを確認してください。表示されない場合は、研修フォルダーを開いた新しいセッションで試します。候補の表示や呼び出し方法はアプリのバージョンによって異なります。
+Cloneしたリポジトリには、インフラ調査用のスキル（`.github/skills/infra-investigate/SKILL.md`）が含まれています。`GHCPApp_HOL`を対象にしたセッションで自動的に読み込まれるため、手動での配置や追加インストールは不要です。
+
+入力欄に`/`を入れて`infra-investigate`が表示されることを確認してください。表示されない場合は、**「Start session in」の対象がGHCPApp_HOLになっているか**、Clone先に上記のファイルがあるかを確認し、同じリポジトリで新しいセッションを開始して試します。候補の表示や呼び出し方法はアプリのバージョンによって異なります。
 
 候補を使えない場合は、`.github/prompts/infra-investigate.prompt.md` を添付・参照し、普通の文章で調査を依頼できます。
 
@@ -193,8 +166,8 @@ PowerShellで`az version`が成功するだけでは不十分です。**Copilot 
 - [ ] PowerShellで`az login`、対象RGのリソース一覧が取得できた
 - [ ] ローカルセッション／Interactive／Ask every timeで開始した
 - [ ] 演習するセッションでCopilot Fusionをオンにし、Fusion Standardを選択した
-- [ ] **Copilot app内から実際に`az version`と`az account show`を実行できた**
-- [ ] 研修フォルダーが読み取れる
+- [ ] **Copilot app内から実行できた**：`az version`、`az account show`
+- [ ] 「＋ New」から`holsamplejp/GHCPApp_HOL`をCloneし、「Start session in」で`GHCPApp_HOL`を選択した
 - [ ] `/infra-investigate`の候補表示、または通常チャットでの代替手順を確認できた
 
 ## うまくいかない場合
@@ -213,11 +186,9 @@ PowerShellで`az version`が成功するだけでは不十分です。**Copilot 
 
 # ① GitHub Copilot appに慣れよう（10分）
 
-## 1. 研修フォルダーを開く（3分）
+## 1. まずは話しかけてみる（7分）
 
-GitHub Copilot appでZIPを展開したフォルダーを開き、**This computer（ローカル）／Interactive／毎回承認**でセッションを開始します。入力欄の下のモデル選択から**Copilot Fusionをオンにし、Fusion Standard**を選んでください。
-
-## 2. まずは話しかけてみる（4分）
+[ハンズオンの開始方法](#ハンズオンの開始方法)で開いたセッションを使います。まず、以下の依頼を1つずつ送信してください。
 
 ```text
 READMEを基に、演習の目的と内容を3行でまとめてください。
@@ -229,7 +200,7 @@ READMEを基に、演習の目的と内容を3行でまとめてください。
 
 READMEを読み取った内容になっているか、確認しましょう。
 
-## 3. Azureにつながるか試す（3分）
+## 2. Azureにつながるか試す（3分）
 
 ```text
 Azure CLIのバージョンと、現在のテナント・サブスクリプションを確認してください。
@@ -467,3 +438,27 @@ git push -u origin main
 ```
 
 すでにGitリポジトリの場合は`git init`や`git remote add`をそのまま実行せず、現在の設定を確認してください。
+
+---
+
+## 参考：リポジトリ内のファイル
+
+```text
+GHCPApp_HOL\
+├─ README.md
+├─ AGENTS.md
+├─ .gitignore
+├─ .github\
+│  ├─ prompts\
+│  │  └─ infra-investigate.prompt.md
+│  └─ skills\
+│     └─ infra-investigate\
+│        └─ SKILL.md
+└─ handson\
+   ├─ scripts\
+   │  └─ setup-windows.ps1
+   └─ outputs\
+      └─ .gitkeep
+```
+
+`AGENTS.md`はAI向けの操作ルールです。権限を強制する仕組みではないため、AzureのReader権限と実行前承認も併用します。`handson\outputs\`は演習中の成果物の保存先で、完成品は含みません。調査結果はGitの追跡対象から除外しています。
